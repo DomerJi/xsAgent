@@ -10,15 +10,15 @@
 
 任务文件夹：每个文件夹是一个任务，点开后可改文件权限和写文件/命令权限。
 
-<img src="docs/images/ui-tasks.png" alt="任务与权限" width="400" />
+<img src="docs/images/ui-tasks.png" alt="任务与权限" width="200" />
 
 知识库：查看可检索文件数、切片数、Elasticsearch 和向量模型状态；管理员可增量更新或重新建立。
 
-![知识库](docs/images/ui-knowledge.png)
+<img src="docs/images/ui-knowledge.png" alt="知识库" width="300" />
 
 账号菜单：修改密码、用户管理、模型设置、我的长期偏好、退出登录。
 
-<img src="docs/images/ui-account-menu.png" alt="账号菜单" width="400" />
+<img src="docs/images/ui-account-menu.png" alt="账号菜单" width="200" />
 
 ## 一、快速开始
 
