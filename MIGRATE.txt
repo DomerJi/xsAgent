@@ -1,0 +1,15 @@
+导出时间：2026-12-26 20:56    来源电脑：Darwin x86_64
+
+vendor/ 没有打包，新电脑上运行 kb_setup.command（Windows 运行 kb_setup.bat）自动下载：
+  Elasticsearch 8.19.21
+  bge-m3-Q8_0.gguf  605M
+  gemma-3-4b-it-Q4_K_M.gguf  2.3G
+
+新电脑上的步骤：
+  1. 解压后双击 start.command（Windows 双击 start.bat）：创建运行环境、安装依赖、启动。
+     没有 Python 3.10+ 时会提示自动下载到用户目录，不需要管理员权限
+  2. 管理员登录后在「模型设置」里填回 API Key（其他清空的密钥在 config.local.env 里填）
+  3. 要用知识库：双击 kb_setup.command，再双击 kb_rebuild.command 建索引
+     （Windows 对应 kb_setup.bat、kb_rebuild.bat；忘记 root 密码用 reset_root.bat）
+  4. 首次登录：没带用户账号时按提示创建管理员；带了就用原账号登录
+  5. 管理员重新授权任务文件夹（文件夹路径每台电脑不同，所以不导出）

@@ -1,0 +1,169 @@
+{
+  "id": "invoice_check",
+  "name": "发票报销核对",
+  "description": "识别「发票」文件夹里的发票（PDF、图片都可以），检查必填项、发票号码重复（重复报销）、金额 + 税额是否等于价税合计，再和「报销单」逐张核对发票号码和金额，最后分析原因并导出异常清单。",
+  "scope": [
+    "财务"
+  ],
+  "steps": [
+    {
+      "id": "invoices",
+      "title": "提取发票",
+      "op": "extract",
+      "input": {
+        "source": "workspace",
+        "path": "发票"
+      },
+      "preset": "invoice",
+      "checks": [
+        {
+          "rule": "required",
+          "fields": [
+            "发票号码",
+            "开票日期",
+            "价税合计"
+          ],
+          "on_fail": {
+            "action": "mark"
+          }
+        },
+        {
+          "rule": "sum_equals",
+          "fields": [
+            "金额",
+            "税额"
+          ],
+          "equals": "价税合计",
+          "tolerance": 0.01,
+          "on_fail": {
+            "action": "mark"
+          }
+        },
+        {
+          "rule": "unique",
+          "fields": [
+            "发票号码"
+          ],
+          "on_fail": {
+            "action": "ask",
+            "question": "有发票号码重复（可能重复报销），怎么处理？",
+            "options": [
+              {
+                "label": "去掉重复的发票再核对",
+                "action": "skip"
+              },
+              {
+                "label": "保留并标记，继续核对",
+                "action": "mark"
+              },
+              {
+                "label": "停止，先人工检查",
+                "action": "stop"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "claims",
+      "title": "读取报销单",
+      "op": "load",
+      "input": {
+        "source": "workspace",
+        "path": "报销单"
+      },
+      "fields": {
+        "报销单号": [
+          "报销单号",
+          "单号"
+        ],
+        "报销人": [
+          "报销人",
+          "申请人"
+        ],
+        "部门": [
+          "部门"
+        ],
+        "发票号码": [
+          "发票号码",
+          "发票号"
+        ],
+        "报销金额": [
+          "报销金额",
+          "金额"
+        ],
+        "报销日期": [
+          "报销日期",
+          "日期"
+        ]
+      },
+      "types": {
+        "报销金额": "number",
+        "报销日期": "date"
+      },
+      "checks": [
+        {
+          "rule": "required",
+          "fields": [
+            "发票号码",
+            "报销金额"
+          ],
+          "on_fail": {
+            "action": "mark"
+          }
+        },
+        {
+          "rule": "range",
+          "fields": [
+            "报销金额"
+          ],
+          "max": 10000,
+          "message": "单张报销超过 1 万元，需要部门负责人加签",
+          "on_fail": {
+            "action": "mark"
+          }
+        }
+      ]
+    },
+    {
+      "id": "match",
+      "title": "发票和报销单逐张核对",
+      "op": "match",
+      "left": "invoices",
+      "right": "claims",
+      "keys": [
+        {
+          "field": "发票号码"
+        },
+        {
+          "field": "价税合计",
+          "right_field": "报销金额",
+          "tolerance": 0.01
+        }
+      ],
+      "on_unmatched": {
+        "action": "ask",
+        "question": "有发票和报销单对不上，怎么处理？",
+        "options": [
+          {
+            "label": "列入异常清单，继续",
+            "action": "mark"
+          },
+          {
+            "label": "停止，先人工核对",
+            "action": "stop"
+          }
+        ]
+      }
+    },
+    {
+      "id": "report",
+      "title": "原因分析与建议",
+      "op": "report",
+      "style": "causal",
+      "export": true,
+      "prompt": "区分重复报销、发票金额不勾稽（可能是假票或识别错误）、报销金额和发票不一致、有发票没报销 / 有报销没发票几类情况，分析原因和风险，给出退回、补票、核实等处理建议。"
+    }
+  ]
+}

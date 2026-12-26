@@ -1,0 +1,34 @@
+# ===== 依赖清单 =====
+# 核心：LangChain 生态 + LangGraph 编排
+langchain>=0.2.16
+langchain-core>=0.2.40
+langchain-openai>=0.1.25          # 兼容 Qwen / DeepSeek 的 OpenAI 协议接口
+langgraph>=0.2.16
+langgraph-checkpoint-sqlite>=1.0.0
+
+# 模型与向量
+openai>=1.50.0
+# 如需本地向量库可换成 chromadb，这里用内存向量库，零依赖
+# chromadb>=0.5.0
+
+# 工具与检索
+# Web / 全栈
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+sse-starlette>=2.1.0              # 流式输出（SSE）
+
+# 登录与用户管理
+argon2-cffi>=23.1.0               # 密码哈希（argon2id）
+openpyxl>=3.1.0                   # Excel 导入账号
+python-multipart>=0.0.9           # 上传 Excel
+
+# 知识库（Elasticsearch + BGE-M3；llama-cpp-python 由 kb_setup.command 本机编译安装）
+httpx>=0.27.0                     # 访问 Elasticsearch / Ollama
+python-docx>=1.1.0                # Word
+python-pptx>=1.0.0                # PPT
+pymupdf>=1.24.0                   # PDF
+
+# 可观测与工具
+python-dotenv>=1.0.1
+segno>=1.6                        # 手机扫码连接用的二维码
+rich>=13.8.0

@@ -1,0 +1,22 @@
+{
+  "id": "exchange_rate",
+  "name": "汇率（免费接口）",
+  "description": "open.er-api.com 的免费汇率接口，不需要密钥，每天更新。",
+  "base_url": "https://open.er-api.com/v6",
+  "auth": {
+    "type": "none"
+  },
+  "headers": {
+    "Accept": "application/json"
+  },
+  "timeout": 15,
+  "scope": [],
+  "endpoints": {
+    "latest": {
+      "method": "GET",
+      "path": "/latest/{base}",
+      "rows": "rates",
+      "description": "最新汇率：base 是基准币种（如 CNY），返回 1 单位基准币种能换多少其他币种"
+    }
+  }
+}

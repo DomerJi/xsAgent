@@ -1,0 +1,207 @@
+{
+  "id": "grade_score_analysis",
+  "name": "年级成绩关系分析",
+  "description": "分析年级多个班的成绩与学科、学科老师之间的关系，识别好坏原因与趋势",
+  "scope": [],
+  "private": false,
+  "steps": [
+    {
+      "id": "load_scores",
+      "op": "load",
+      "title": "读取成绩表",
+      "input": {
+        "source": "workspace",
+        "path": "成绩表.xlsx",
+        "pattern": "",
+        "sheet": "Sheet1"
+      },
+      "fields": {
+        "班级": [
+          "班级",
+          "班别",
+          "班级名称"
+        ],
+        "学生姓名": [
+          "学生姓名",
+          "姓名",
+          "学生"
+        ],
+        "学科": [
+          "学科",
+          "科目",
+          "课程"
+        ],
+        "学科老师": [
+          "学科老师",
+          "任课老师",
+          "教师",
+          "老师"
+        ],
+        "成绩": [
+          "成绩",
+          "分数",
+          "得分",
+          "考试成绩"
+        ],
+        "考试日期": [
+          "考试日期",
+          "日期",
+          "测验日期",
+          "考试时间"
+        ]
+      },
+      "types": {
+        "班级": "text",
+        "学生姓名": "text",
+        "学科": "text",
+        "学科老师": "text",
+        "成绩": "number",
+        "考试日期": "date"
+      },
+      "checks": [
+        {
+          "rule": "required",
+          "fields": [
+            "班级",
+            "学生姓名",
+            "学科",
+            "学科老师",
+            "成绩",
+            "考试日期"
+          ],
+          "on_fail": {
+            "action": "mark"
+          }
+        },
+        {
+          "rule": "number",
+          "fields": [
+            "成绩"
+          ],
+          "on_fail": {
+            "action": "mark"
+          }
+        },
+        {
+          "rule": "date",
+          "fields": [
+            "考试日期"
+          ],
+          "on_fail": {
+            "action": "mark"
+          }
+        },
+        {
+          "rule": "range",
+          "fields": [
+            "成绩"
+          ],
+          "on_fail": {
+            "action": "mark"
+          },
+          "min": 0,
+          "max": 100
+        },
+        {
+          "rule": "in_list",
+          "fields": [
+            "学科"
+          ],
+          "on_fail": {
+            "action": "mark"
+          },
+          "values": [
+            "数学",
+            "语文"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "score_anomaly",
+      "op": "anomaly",
+      "title": "成绩异常检测",
+      "source": "load_scores",
+      "field": "成绩",
+      "method": "iqr",
+      "threshold": 1.5,
+      "group_by": "学科",
+      "on_found": {
+        "action": "ask",
+        "question": "检测到部分成绩异常，可能为录入错误或真实情况，如何处理？",
+        "options": [
+          {
+            "label": "标记后继续",
+            "action": "mark"
+          },
+          {
+            "label": "剔除异常数据后继续",
+            "action": "skip"
+          },
+          {
+            "label": "停止流程",
+            "action": "stop"
+          }
+        ]
+      }
+    },
+    {
+      "id": "score_trend",
+      "op": "trend",
+      "title": "成绩趋势预警",
+      "source": "load_scores",
+      "date_field": "考试日期",
+      "value_field": "成绩",
+      "period": "month",
+      "group_by": "学科",
+      "rise_pct": 10.0,
+      "fall_pct": 10.0,
+      "consecutive": 2,
+      "on_alert": {
+        "action": "ask",
+        "question": "发现学科成绩趋势波动超过阈值，是否继续分析？",
+        "options": [
+          {
+            "label": "标记波动并继续",
+            "action": "mark"
+          },
+          {
+            "label": "记录后继续",
+            "action": "mark"
+          },
+          {
+            "label": "停止流程",
+            "action": "stop"
+          }
+        ]
+      }
+    },
+    {
+      "id": "score_pattern",
+      "op": "pattern",
+      "title": "学科教师班级成绩规律发现",
+      "source": "load_scores",
+      "group_by": [
+        "学科老师",
+        "班级"
+      ],
+      "value_field": "成绩",
+      "top": 8,
+      "round_unit": 0.0,
+      "split_below": 0.0,
+      "period_end_days": 0,
+      "date_field": "考试日期"
+    },
+    {
+      "id": "final_report",
+      "op": "report",
+      "title": "成绩关系因果分析报告",
+      "prompt": "基于前面的成绩数据、异常检测、趋势预警和规律发现结果，请分析年级多个班的成绩中，学科、学科老师与成绩好坏之间的关系，识别可能的原因和影响，给出结论和建议。",
+      "style": "causal",
+      "export": true
+    }
+  ],
+  "version": 1,
+  "created_by": "admin",
+  "created_at": 1798279067.0120032
+}

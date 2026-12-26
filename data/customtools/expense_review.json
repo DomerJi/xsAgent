@@ -1,0 +1,132 @@
+{
+  "id": "expense_review",
+  "name": "费用异常与趋势分析",
+  "description": "读取「费用明细」，按费用类别找异常大额，按月看各类费用的趋势（环比大涨、连续上涨预警），发现供应商 / 报销人集中、整数金额、拆分报销、月末突击等规律，最后做因果分析并导出异常清单。",
+  "scope": [
+    "财务"
+  ],
+  "steps": [
+    {
+      "id": "expense",
+      "title": "读取费用明细",
+      "op": "load",
+      "input": {
+        "source": "workspace",
+        "path": "费用明细"
+      },
+      "fields": {
+        "日期": [
+          "日期",
+          "发生日期"
+        ],
+        "部门": [
+          "部门"
+        ],
+        "费用类别": [
+          "费用类别",
+          "类别"
+        ],
+        "报销人": [
+          "报销人"
+        ],
+        "供应商": [
+          "供应商",
+          "收款方"
+        ],
+        "金额": [
+          "金额",
+          "报销金额"
+        ]
+      },
+      "types": {
+        "日期": "date",
+        "金额": "number"
+      },
+      "checks": [
+        {
+          "rule": "required",
+          "fields": [
+            "日期",
+            "金额",
+            "费用类别"
+          ],
+          "on_fail": {
+            "action": "mark"
+          }
+        },
+        {
+          "rule": "number",
+          "fields": [
+            "金额"
+          ],
+          "on_fail": {
+            "action": "skip"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outliers",
+      "title": "异常大额",
+      "op": "anomaly",
+      "source": "expense",
+      "field": "金额",
+      "method": "iqr",
+      "threshold": 3,
+      "group_by": "费用类别",
+      "on_found": {
+        "action": "ask",
+        "question": "发现明显偏离同类费用的金额，后面的趋势分析要不要排除它们？",
+        "options": [
+          {
+            "label": "保留并标记（趋势里包含）",
+            "action": "mark"
+          },
+          {
+            "label": "排除后再看趋势",
+            "action": "skip"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trend",
+      "title": "月度趋势预警",
+      "op": "trend",
+      "source": "expense",
+      "date_field": "日期",
+      "value_field": "金额",
+      "period": "month",
+      "group_by": "费用类别",
+      "rise_pct": 40,
+      "consecutive": 3,
+      "on_alert": {
+        "action": "mark"
+      }
+    },
+    {
+      "id": "patterns",
+      "title": "规律发现",
+      "op": "pattern",
+      "source": "expense",
+      "group_by": [
+        "供应商",
+        "报销人"
+      ],
+      "value_field": "金额",
+      "top": 5,
+      "round_unit": 1000,
+      "split_below": 5000,
+      "period_end_days": 3,
+      "date_field": "日期"
+    },
+    {
+      "id": "report",
+      "title": "因果分析与建议",
+      "op": "report",
+      "style": "causal",
+      "export": true,
+      "prompt": "把异常大额、趋势预警和发现的规律联系起来看（例如月末突击报销是否推高了某类费用、拆分报销是否为了绕开审批限额），分析可能的业务原因和管理漏洞，给出控制建议和以后的预警指标。"
+    }
+  ]
+}

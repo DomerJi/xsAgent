@@ -1,0 +1,117 @@
+{
+  "id": "fx_expense",
+  "name": "外币费用折算",
+  "description": "读取「外币费用」，通过汇率接口查询最新汇率，把每笔外币金额折算成人民币，标出查不到汇率的币种和折算后超过 5 万元的大额费用。需要能访问外网（汇率接口：open.er-api.com，免费）。",
+  "scope": [
+    "财务"
+  ],
+  "steps": [
+    {
+      "id": "fx",
+      "title": "读取外币费用",
+      "op": "load",
+      "input": {
+        "source": "workspace",
+        "path": "外币费用"
+      },
+      "fields": {
+        "日期": [
+          "日期"
+        ],
+        "币种": [
+          "币种",
+          "货币"
+        ],
+        "金额": [
+          "金额",
+          "外币金额"
+        ],
+        "说明": [
+          "说明",
+          "摘要"
+        ]
+      },
+      "types": {
+        "日期": "date",
+        "金额": "number"
+      },
+      "checks": [
+        {
+          "rule": "required",
+          "fields": [
+            "币种",
+            "金额"
+          ],
+          "on_fail": {
+            "action": "mark"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rates",
+      "title": "查询汇率",
+      "op": "api",
+      "connector": "exchange_rate",
+      "endpoint": "latest",
+      "params": {
+        "base": "CNY"
+      },
+      "fields": {
+        "币种": "$key",
+        "汇率": "$value"
+      },
+      "types": {
+        "汇率": "number"
+      }
+    },
+    {
+      "id": "join",
+      "title": "匹配汇率",
+      "op": "lookup",
+      "source": "fx",
+      "from": "rates",
+      "key": "币种",
+      "copy": [
+        "汇率"
+      ],
+      "on_missing": {
+        "action": "mark"
+      }
+    },
+    {
+      "id": "cny",
+      "title": "折算人民币",
+      "op": "compute",
+      "source": "fx",
+      "field": "人民币金额",
+      "expr": "金额 / 汇率"
+    },
+    {
+      "id": "big",
+      "title": "大额检查",
+      "op": "check",
+      "source": "fx",
+      "checks": [
+        {
+          "rule": "range",
+          "fields": [
+            "人民币金额"
+          ],
+          "max": 50000,
+          "message": "折算后超过 5 万元",
+          "on_fail": {
+            "action": "mark"
+          }
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "title": "汇总与建议",
+      "op": "report",
+      "export": true,
+      "prompt": "按币种汇总折算后的人民币金额，指出大额和查不到汇率的费用，提醒汇率是查询时的最新汇率，入账应按业务发生日汇率。"
+    }
+  ]
+}

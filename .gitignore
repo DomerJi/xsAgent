@@ -1,0 +1,40 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Local config and secrets
+config.local.env
+.env
+*.pem
+
+# Runtime data (keep example toolkits)
+/data/*
+!/data/customtools/
+!/data/customtools/**
+
+# Knowledge files and large vendor downloads
+/meKnowledge/*
+!/meKnowledge/README.md
+/vendor/
+
+# Local indexes, logs, and generated files
+.vector_store
+.checkpoints.sqlite*
+.workspace_grants.json
+.users.sqlite*
+.auth_secret
+.es-data
+.es_secret
+.kb.sqlite*
+/logs
+*.pid
+dist/
+outputs/
+demo_workspace/*/
+
+# OS
+.DS_Store
+Thumbs.db

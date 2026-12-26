@@ -1,0 +1,70 @@
+{
+  "id": "contract_review",
+  "name": "合同要素与到期检查",
+  "description": "从「合同」文件夹里的 Word / PDF / 扫描件提取合同编号、甲乙方、金额、签订和到期日期等要素，检查缺项、编号重复、大额合同和 60 天内到期或已过期的合同，导出清单。",
+  "scope": [],
+  "steps": [
+    {
+      "id": "contracts",
+      "title": "提取合同要素",
+      "op": "extract",
+      "input": {
+        "source": "workspace",
+        "path": "合同"
+      },
+      "preset": "contract",
+      "checks": [
+        {
+          "rule": "required",
+          "fields": [
+            "合同编号",
+            "甲方",
+            "乙方",
+            "合同金额",
+            "到期日期"
+          ],
+          "on_fail": {
+            "action": "mark"
+          }
+        },
+        {
+          "rule": "unique",
+          "fields": [
+            "合同编号"
+          ],
+          "on_fail": {
+            "action": "mark"
+          }
+        },
+        {
+          "rule": "range",
+          "fields": [
+            "合同金额"
+          ],
+          "max": 1000000,
+          "message": "合同金额超过 100 万，需要总经理审批",
+          "on_fail": {
+            "action": "mark"
+          }
+        },
+        {
+          "rule": "due",
+          "fields": [
+            "到期日期"
+          ],
+          "days": 60,
+          "on_fail": {
+            "action": "mark"
+          }
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "title": "合同风险提示",
+      "op": "report",
+      "export": true,
+      "prompt": "按紧急程度列出要续签或终止的合同、缺少关键要素的合同和大额合同，给出跟进建议（谁负责、什么时候前处理）。"
+    }
+  ]
+}

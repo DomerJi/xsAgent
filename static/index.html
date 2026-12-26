@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent · 控制台</title>
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <header>
+    <h1>Agent 控制台 · LangGraph</h1>
+    <span id="taskTitle"></span>
+    <button id="taskBtn" class="secondary small mobile-only" type="button">任务</button>
+    <button id="meBtn" class="secondary small mobile-only" type="button">我的</button>
+    <button id="cloudSwitch" class="cloud-switch" type="button" role="switch" aria-checked="true" hidden>
+      <span class="cloud-track"><span class="cloud-knob"></span></span>
+      <span id="cloudLabel">云端模型</span>
+    </button>
+    <button id="connectBtn" class="secondary small" type="button">连接</button>
+  </header>
+  <div id="panelMask" hidden></div>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+     <div class="side-scroll">
+      <h2>任务</h2>
+      <div class="hint" id="sideHint"></div>
+      <div id="taskList"></div>
+      <div id="adminTools" hidden>
+      <button id="addToggle" class="add-toggle">＋ 添加文件夹（新任务）</button>
+      <div class="add-box" id="addBox" hidden>
+        <div class="tag">添加文件夹（新任务）</div>
+        <div class="row"><input id="grantPath" placeholder="文件夹路径，例如 /Users/你/projects/demo" /></div>
+        <div class="row">
+          <select id="grantMode" title="文件夹权限">
+            <option value="read">可读</option>
+            <option value="readwrite">可写</option>
+            <option value="none">禁止读写</option>
+          </select>
+          <select id="grantApproval" title="写文件和执行命令的审批方式">
+            <option value="always">每次询问</option>
+            <option value="smart">智能询问</option>
+            <option value="auto">全部允许</option>
+          </select>
+        </div>
+        <div class="row">
+          <button id="grantPick" class="secondary small">选择文件夹…</button>
+          <button id="grantAdd" class="small">添加</button>
+          <button id="grantCancel" class="secondary small">取消</button>
+        </div>
+        <div class="hint">可读：列目录、读文件。可写：还能写文件、执行命令。禁止读写：保留任务和对话，但 Agent 不能访问文件夹。<br>
+          每次询问：写文件和执行命令都先问你。智能询问：只读命令和新建文件直接执行，覆盖文件、安装、运行程序会先问。全部允许：都不问。<br>
+          三种方式下，文件夹范围限制和危险命令拦截都始终有效。</div>
+      </div>
+      <div class="hint" id="workspaceMsg"></div>
+      <div class="hint" id="shellMode"></div>
+      </div>
+     </div>
+     <div class="kb-foot" id="toolkitBox" hidden></div>
+     <div class="kb-foot" id="kbBox" hidden></div>
+     <div class="side-foot" id="userBox"></div>
+    </aside>
+    <section class="chat">
+      <div id="log"><div class="log-inner" id="logInner"></div></div>
+      <div class="composer">
+        <div class="composer-inner">
+          <div class="composer-top">
+            <div class="composer-meta" id="composerMeta"></div>
+            <select id="toolkitSel" title="工具包：按固定步骤处理指定的文件" hidden></select>
+          </div>
+          <div class="row">
+            <textarea id="task" rows="2" placeholder="输入任务，Enter 发送，Shift+Enter 换行"></textarea>
+            <button id="btn">发送</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div id="overlay" class="overlay" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>

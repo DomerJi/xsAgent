@@ -1,0 +1,214 @@
+{
+  "id": "grade1_math_chinese_compare",
+  "name": "一年级数学语文成绩对比分析",
+  "description": "读取一年级8个班的数学和语文成绩，完成数据校验、异常检测和班级对比分析，并生成因果分析报告，成绩好的同学和学科教师的关系",
+  "scope": [],
+  "private": false,
+  "steps": [
+    {
+      "id": "load_scores",
+      "op": "load",
+      "title": "读取一年级成绩表",
+      "input": {
+        "source": "workspace",
+        "path": "一年级成绩.xlsx",
+        "pattern": "*.xlsx",
+        "sheet": null
+      },
+      "fields": {
+        "班级": [
+          "班级",
+          "班别",
+          "行政班"
+        ],
+        "姓名": [
+          "姓名",
+          "学生姓名",
+          "名字"
+        ],
+        "数学": [
+          "数学",
+          "数学成绩",
+          "数学分"
+        ],
+        "语文": [
+          "语文",
+          "语文成绩",
+          "语文分"
+        ]
+      },
+      "types": {
+        "班级": "text",
+        "姓名": "text",
+        "数学老师": "text",
+        "语文老师": "text",
+        "数学": "number",
+        "语文": "number"
+      },
+      "checks": [
+        {
+          "rule": "required",
+          "fields": [
+            "班级",
+            "姓名",
+            "数学",
+            "语文"
+          ],
+          "on_fail": {
+            "action": "mark"
+          }
+        },
+        {
+          "rule": "number",
+          "fields": [
+            "数学",
+            "语文"
+          ],
+          "on_fail": {
+            "action": "mark"
+          }
+        },
+        {
+          "rule": "range",
+          "fields": [
+            "数学",
+            "语文"
+          ],
+          "on_fail": {
+            "action": "mark"
+          },
+          "min": 0,
+          "max": 100
+        }
+      ]
+    },
+    {
+      "id": "anomaly_math",
+      "op": "anomaly",
+      "title": "检测数学异常成绩",
+      "source": "load_scores",
+      "field": "数学",
+      "method": "iqr",
+      "threshold": 1.5,
+      "group_by": "班级",
+      "on_found": {
+        "action": "ask",
+        "question": "发现数学成绩异常的学生，如何处理？",
+        "options": [
+          {
+            "label": "标记后继续",
+            "action": "mark"
+          },
+          {
+            "label": "跳过这些学生",
+            "action": "skip"
+          },
+          {
+            "label": "停止流程",
+            "action": "stop"
+          }
+        ]
+      }
+    },
+    {
+      "id": "anomaly_chinese",
+      "op": "anomaly",
+      "title": "检测语文异常成绩",
+      "source": "load_scores",
+      "field": "语文",
+      "method": "iqr",
+      "threshold": 1.5,
+      "group_by": "班级",
+      "on_found": {
+        "action": "ask",
+        "question": "发现语文成绩异常的学生，如何处理？",
+        "options": [
+          {
+            "label": "标记后继续",
+            "action": "mark"
+          },
+          {
+            "label": "跳过这些学生",
+            "action": "skip"
+          },
+          {
+            "label": "停止流程",
+            "action": "stop"
+          }
+        ]
+      }
+    },
+    {
+      "id": "calc_total",
+      "op": "compute",
+      "title": "计算数学语文总分",
+      "source": "load_scores",
+      "field": "总分",
+      "expr": "数学 + 语文",
+      "round": 0
+    },
+    {
+      "id": "check_total",
+      "op": "check",
+      "title": "校验总分范围",
+      "source": "load_scores",
+      "checks": [
+        {
+          "rule": "required",
+          "fields": [
+            "总分"
+          ],
+          "on_fail": {
+            "action": "mark"
+          }
+        },
+        {
+          "rule": "number",
+          "fields": [
+            "总分"
+          ],
+          "on_fail": {
+            "action": "mark"
+          }
+        },
+        {
+          "rule": "range",
+          "fields": [
+            "总分"
+          ],
+          "on_fail": {
+            "action": "mark"
+          },
+          "min": 0,
+          "max": 200
+        }
+      ]
+    },
+    {
+      "id": "pattern_class",
+      "op": "pattern",
+      "title": "分析各班总分分布规律",
+      "source": "load_scores",
+      "group_by": [
+        "班级"
+      ],
+      "value_field": "总分",
+      "top": 8,
+      "round_unit": 0.0,
+      "split_below": 0.0,
+      "period_end_days": 0,
+      "date_field": ""
+    },
+    {
+      "id": "report_analysis",
+      "op": "report",
+      "title": "生成成绩对比分析报告",
+      "prompt": "请基于上述成绩读取、校验、异常检测和班级规律分析结果，对一年级8个班的数学和语文成绩进行对比分析，包括班级平均分、及格率、优秀率、数学与语文相关性、学习成绩跟学科老师关系。异常学生分布及需要教师关注的情况。",
+      "style": "causal",
+      "export": true
+    }
+  ],
+  "version": 6,
+  "created_by": "admin",
+  "created_at": 1798275456.034751
+}

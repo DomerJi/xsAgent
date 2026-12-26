@@ -1,0 +1,55 @@
+{
+  "id": "bank_reconcile",
+  "name": "月度银行对账",
+  "description": "核对银行流水和总账：校验必填字段和流水号重复，逐笔配对（金额一致、日期相差不超过 3 天），比较合计，最后分析未达账项和差异原因。需要任务文件夹里有「银行流水」和「账簿」两个文件夹。",
+  "scope": ["财务"],
+  "steps": [
+    {
+      "id": "bank", "title": "读取银行流水", "op": "load",
+      "input": {"source": "workspace", "path": "银行流水", "pattern": "*.xlsx"},
+      "fields": {"日期": ["交易日期", "日期"], "流水号": ["交易流水号", "流水号"], "对方": ["对方户名", "对方单位"], "金额": ["发生额", "金额", "交易金额"]},
+      "types": {"日期": "date", "金额": "number"},
+      "checks": [
+        {"rule": "required", "fields": ["日期", "金额", "对方"], "on_fail": {"action": "mark"}},
+        {"rule": "number", "fields": ["金额"], "on_fail": {"action": "skip"}},
+        {"rule": "unique", "fields": ["流水号"], "on_fail": {
+          "action": "ask", "question": "银行流水里有重复的流水号，怎么处理？",
+          "options": [
+            {"label": "去掉重复的记录再继续", "action": "skip"},
+            {"label": "保留并标记，继续核对", "action": "mark"},
+            {"label": "停止，先人工检查流水", "action": "stop"}
+          ]}}
+      ]
+    },
+    {
+      "id": "ledger", "title": "读取账簿", "op": "load",
+      "input": {"source": "workspace", "path": "账簿", "pattern": "*.xlsx"},
+      "fields": {"日期": ["记账日期", "日期"], "凭证号": ["凭证号", "凭证编号"], "摘要": ["摘要"], "金额": ["金额", "发生额"]},
+      "types": {"日期": "date", "金额": "number"},
+      "checks": [
+        {"rule": "required", "fields": ["日期", "金额", "凭证号"], "on_fail": {"action": "mark"}}
+      ]
+    },
+    {
+      "id": "match", "title": "银行流水和账簿逐笔核对", "op": "match",
+      "left": "bank", "right": "ledger",
+      "keys": [{"field": "金额", "tolerance": 0.01}],
+      "date": {"field": "日期", "days": 3},
+      "on_unmatched": {
+        "action": "ask", "question": "有记录没有配对上，怎么处理？",
+        "options": [
+          {"label": "列为未达账项，继续核对", "action": "mark"},
+          {"label": "停止，先人工核对", "action": "stop"}
+        ]}
+    },
+    {
+      "id": "total", "title": "合计核对", "op": "total",
+      "items": [{"source": "bank", "field": "金额"}, {"source": "ledger", "field": "金额"}],
+      "tolerance": 0.01, "on_fail": {"action": "mark"}
+    },
+    {
+      "id": "report", "title": "差异分析与建议", "op": "report",
+      "prompt": "区分未达账项（银行已记账、企业未记账，或企业已记账、银行未记账）和可能的记账错误（如金额录错、重复入账），分析原因，给出调整分录或核对建议；金额较大或疑似录错的单独预警。"
+    }
+  ]
+}
