@@ -2,6 +2,24 @@
 
 一个**可运行**的 Agent 闭环：Planning（规划）→ Memory（记忆）→ Tool Use（工具）→ Reflection（反思），用 LangGraph 的 StateGraph 编排，含全栈接口与前端。
 
+## 界面预览
+
+主界面：左侧是任务列表，右侧是对话。普通对话不访问本地文件。
+
+![主界面](docs/images/ui-overview.png)
+
+任务文件夹：每个文件夹是一个任务，点开后可改文件权限和写文件/命令权限。
+
+![任务与权限](docs/images/ui-tasks.png)
+
+知识库：查看可检索文件数、切片数、Elasticsearch 和向量模型状态；管理员可增量更新或重新建立。
+
+![知识库](docs/images/ui-knowledge.png)
+
+账号菜单：修改密码、用户管理、模型设置、我的长期偏好、退出登录。
+
+![账号菜单](docs/images/ui-account-menu.png)
+
 ## 一、快速开始
 
 ### 一键启动（推荐）
@@ -89,7 +107,7 @@ data/                   运行时数据：账号库、对话记录、知识库�
 vendor/                 Elasticsearch 和本地模型（不打包）
 scripts/                start / stop / pack / kb_services / kb_setup / test（Windows 用 kb_services.ps1、kb_setup.ps1）
 tests/                  固定测试题，运行时数据放临时目录，不碰 data/
-docs/                   说明文档
+docs/                   说明文档和界面截图（docs/images/）
 ```
 
 任何人都不能把项目目录（含 data/）选作任务文件夹，命令沙箱也禁止读写它。没有可用系统沙箱时不提供 `run_shell`；内置 Office 生成脚本和普通文档读写仍按任务权限运行。

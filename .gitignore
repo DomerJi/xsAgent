@@ -9,6 +9,8 @@ __pycache__/
 config.local.env
 .env
 *.pem
+jsp
+jsp.pub
 
 # Runtime data (keep example toolkits)
 /data/*
